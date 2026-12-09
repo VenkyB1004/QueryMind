@@ -8,7 +8,7 @@ Instead of manually writing complex database queries, developers can describe wh
 
 ## Application Preview
 
-![QueryMind Homepage](screenshots/querymind-home.png)
+[QueryMind Homepage](screenshots/querymind-home.png)
 
 ## Features
 
