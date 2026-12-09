@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind — AI Database Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       SIDEBAR
+  ========================================================= -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">Q</div>
+      <div class="brand-text">
+        <span class="brand-name">QueryMind</span>
+        <span class="brand-tag">AI Database Assistant</span>
+      </div>
+    </div>
+
+
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Context indicator -->
+    <div class="sidebar-block">
+      <div class="ctx-header">
+        <span class="block-label" style="margin-bottom:0">Memory</span>
+        <span class="ctx-badge" id="ctxBadge">0 turns</span>
+      </div>
+      <div class="ctx-track">
+        <div class="ctx-bar" id="ctxBar"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-val" id="statCount">0</div>
+        <div class="stat-key">Queries</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="statMode">Auto</div>
+        <div class="stat-key">Mode</div>
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Mode list -->
+    <div class="sidebar-block">
+      <span class="block-label">Mode</span>
+      <nav class="mode-nav" id="modeNav">
+        <button class="mode-item active" data-mode="auto">
+          <span class="mode-dot"></span>Auto Detect
+        </button>
+        <button class="mode-item" data-mode="sql">
+          <span class="mode-dot"></span>SQL Generation
+        </button>
+        <button class="mode-item" data-mode="nosql">
+          <span class="mode-dot"></span>NoSQL / MongoDB
+        </button>
+        <button class="mode-item" data-mode="convert">
+          <span class="mode-dot"></span>SQL to NoSQL Convert
+        </button>
+        <button class="mode-item" data-mode="optimize">
+          <span class="mode-dot"></span>Query Optimizer
+        </button>
+        <button class="mode-item" data-mode="debug">
+          <span class="mode-dot"></span>Error Debugger
+        </button>
+        <button class="mode-item" data-mode="schema">
+          <span class="mode-dot"></span>Schema Designer
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Quick prompts -->
+    <div class="sidebar-block">
+      <span class="block-label">Quick Prompts</span>
+      <div class="quick-list">
+        <button class="quick-btn" data-p="Get all users who signed up in the last 30 days with their name and email address">Recent signups</button>
+        <button class="quick-btn" data-p="Convert this SQL to MongoDB: SELECT name, age FROM users WHERE age > 25 ORDER BY age DESC">SQL to MongoDB</button>
+        <button class="quick-btn" data-p="Optimize this query: SELECT * FROM orders o JOIN customers c ON o.customer_id = c.id WHERE o.status = 'pending'">Optimize a join</button>
+        <button class="quick-btn" data-p="Debug this query: SELECT * FORM users WEHRE id = 1 AND statos = 'actve'">Fix broken query</button>
+        <button class="quick-btn" data-p="Design a schema for an e-commerce database with users, products, orders, order_items, and reviews tables">E-commerce schema</button>
+        <button class="quick-btn" data-p="Find the top 5 products by total revenue this month grouped by category">Revenue report</button>
+      </div>
+    </div>
+
+    <!-- Clear button -->
+    <div style="padding: 0 16px 20px; margin-top: auto;">
+      <button class="clear-btn" id="clearBtn">Clear Conversation</button>
+    </div>
+
+  </aside>
+
+  <!-- =========================================================
+       MAIN PANEL
+  ========================================================= -->
+  <div class="layout-main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="burger-btn" id="burgerBtn" title="Toggle sidebar">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar-center">
+        <span class="topbar-logo">QueryMind</span>
+        <span class="topbar-sep">|</span>
+        <span class="topbar-mode" id="topbarMode">Auto Detect</span>
+      </div>
+
+      <!-- Mode dropdown (visible on desktop) -->
+      <div class="mode-dropdown-wrap">
+        <label class="dropdown-label" for="modeSelect">Mode</label>
+        <select class="mode-select" id="modeSelect">
+          <option value="auto">Auto Detect</option>
+          <option value="sql">SQL Generation</option>
+          <option value="nosql">NoSQL / MongoDB</option>
+          <option value="convert">SQL / NoSQL Convert</option>
+          <option value="optimize">Query Optimizer</option>
+          <option value="debug">Error Debugger</option>
+          <option value="schema">Schema Designer</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Messages area -->
+    <section class="messages" id="messages">
+
+      <!-- Welcome screen -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-heading">What do you want to query?</div>
+        <p class="welcome-sub">
+          Describe in plain English, paste a query to convert or debug, or pick a feature card below.
+        </p>
+
+        <!-- Feature cards -->
+        <div class="feature-grid">
+          <div class="feature-card" onclick="fillInput('Get all orders placed today with customer name and total amount')">
+            <div class="feature-card-icon icon-blue">SQL</div>
+            <div class="feature-card-title">English to SQL</div>
+            <div class="feature-card-desc">Plain English description to production SQL query</div>
+          </div>
+          <div class="feature-card" onclick="fillInput('Convert this SQL to MongoDB: SELECT name, email FROM users WHERE active = 1 LIMIT 50')">
+            <div class="feature-card-icon icon-purple">CNV</div>
+            <div class="feature-card-title">SQL to NoSQL</div>
+            <div class="feature-card-desc">Translate between relational and document databases</div>
+          </div>
+          <div class="feature-card" onclick="fillInput('Optimize: SELECT * FROM logs WHERE user_id = 42 ORDER BY created_at DESC LIMIT 100')">
+            <div class="feature-card-icon icon-amber">OPT</div>
+            <div class="feature-card-title">Query Optimizer</div>
+            <div class="feature-card-desc">Index hints, rewrites and performance analysis</div>
+          </div>
+          <div class="feature-card" onclick="fillInput('Debug: SELECT * FORM users WEHRE id = 1 AND statos = actve')">
+            <div class="feature-card-icon icon-red">DBG</div>
+            <div class="feature-card-title">Error Debugger</div>
+            <div class="feature-card-desc">Fix syntax errors, typos and logic mistakes</div>
+          </div>
+          <div class="feature-card" onclick="fillInput('Show schema for a hospital system with patients, doctors, appointments and prescriptions')">
+            <div class="feature-card-icon icon-green">SCH</div>
+            <div class="feature-card-title">Schema Designer</div>
+            <div class="feature-card-desc">Visual table and collection relationship diagrams</div>
+          </div>
+          <div class="feature-card" onclick="fillInput('Convert: db.users.find({age: {$gt: 18}, active: true}, {name: 1, email: 1})')">
+            <div class="feature-card-icon icon-teal">MON</div>
+            <div class="feature-card-title">MongoDB to SQL</div>
+            <div class="feature-card-desc">Reverse-translate document queries to relational SQL</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Input area -->
+    <div class="input-area">
+      <div class="input-card">
+        <textarea
+          id="inputBox"
+          class="input-textarea"
+          placeholder="Describe what you need, or paste a query to convert, optimize or debug..."
+          rows="1"
+        ></textarea>
+        <div class="input-actions">
+          <span class="input-hint-text" id="inputHint">Enter to send &nbsp;&middot;&nbsp; Shift+Enter for new line</span>
+          <button class="send-btn" id="sendBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /layout-main -->
+
+  <!-- Syntax highlighting -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
